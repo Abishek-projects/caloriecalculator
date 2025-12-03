@@ -1,0 +1,118 @@
+<div class="cal-container">
+  <div class="circle" id="circle">
+    <div class="content" id="circleContent"></div>
+  </div>
+</div>
+
+<style>
+.cal-container {
+  width: 149px;
+  height: 126px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.circle {
+  width: 90%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: conic-gradient(#4aa6ff 0deg, #e1e1e1 0deg);
+  transition: 0.4s ease;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  cursor: pointer;
+}
+
+.content {
+  text-align: center;
+  font-size: 16px;
+}
+
+input {
+  width: 65px;
+  padding: 5px;
+  text-align: center;
+  border-radius: 6px;
+  border: 1px solid gray;
+  font-size: 14px;
+}
+
+.add-btn {
+  margin-top: 5px;
+  padding: 5px;
+  font-size: 12px;
+  border: none;
+  background: #4caf50;
+  color: white;
+  border-radius: 6px;
+  cursor: pointer;
+  width: 65px;
+}
+
+.add-btn:hover { background: #3a8d40; }
+</style>
+
+<script>
+let totalCalories = 2000;
+let consumed = 0;
+let toggleMode = false;
+let inputMode = false;
+
+const circle = document.getElementById("circle");
+const content = document.getElementById("circleContent");
+
+// Initial display
+updateCircle();
+
+function updateCircle() {
+  const percent = Math.min((consumed / totalCalories) * 100, 100);
+  const remaining = Math.max(totalCalories - consumed, 0);
+
+  // Update conic-gradient
+  circle.style.background = `conic-gradient(#4aa6ff ${percent*3.6}deg, #e1e1e1 ${percent*3.6}deg)`;
+
+  if (inputMode) return;
+
+  if (toggleMode) {
+    content.innerHTML = `
+      <strong>${remaining} left</strong><br>
+      <button onclick="showInput()" class="add-btn">Add</button>
+    `;
+  } else {
+    content.innerHTML = `
+      <strong>${Math.round(percent)}%</strong><br>
+      <button onclick="showInput()" class="add-btn">Add</button>
+    `;
+  }
+}
+
+function showInput() {
+  inputMode = true;
+  content.innerHTML = `
+    <input id="calInput" type="number" placeholder="+ cal">
+    <button class="add-btn" id="addBtn">Add</button>
+  `;
+  document.getElementById("calInput").focus();
+  document.getElementById("addBtn").onclick = addCalories;
+}
+
+function addCalories(e) {
+  e.stopPropagation();
+  const value = parseInt(document.getElementById("calInput").value);
+  if (!value || value <= 0) return;
+
+  consumed += value;
+  inputMode = false;
+  updateCircle();
+}
+
+// Toggle % / calories left
+circle.addEventListener("click", () => {
+  if (inputMode) return;
+  toggleMode = !toggleMode;
+  updateCircle();
+});
+</script>
